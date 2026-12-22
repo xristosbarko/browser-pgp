@@ -1,0 +1,16 @@
+{
+  "name": "browser-pgp",
+  "private": true,
+  "description": "Development tests only. The site in docs/ has no build step and no npm dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "python3 -m http.server -d docs 8000",
+    "test": "node --test --test-timeout=60000 \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

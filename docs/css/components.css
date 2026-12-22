@@ -1,0 +1,44 @@
+/* The text-or-file box, status messages, and the lists of keys */
+.composer { border: 1px solid var(--edge); border-radius: var(--radius); background: var(--surface); }
+.composer:focus-within, .composer.over { border-color: var(--accent); }
+.composer.over { background: var(--tint); }
+.composer textarea { border: 0; outline: 0; background: none; }
+.armor { overflow-x: auto; font: .72rem/1.5 var(--mono); white-space: pre; }
+
+.attach { display: block; width: calc(100% - 1.4rem); margin: .3rem .7rem .7rem; border-style: dashed; color: var(--muted); font-size: .925rem; }
+.attach u, .over .attach { color: var(--accent); }
+.attach .active, .over .attach .idle { display: none; }
+.over .attach .active { display: inline; }
+.chip { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .7rem; padding: .7rem .8rem; border-radius: var(--radius); background: var(--tint); }
+.chip button { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
+@media (hover: none) and (pointer: coarse) { /* touch screens cannot drag files in */
+  .drag-only { display: none; }
+  .attach u { display: inline-block; }
+  .attach u::first-letter { text-transform: uppercase; }
+}
+
+.check { display: flex; align-items: center; gap: .6rem; margin: 0; }
+.hint, .note, footer { color: var(--muted); font-size: .875rem; }
+.hint { margin-top: .35rem; }
+.msg:empty, .hint:empty { display: none; }
+.msg, .sig, .chip-name, .filename, .who { overflow-wrap: anywhere; }
+.err { color: var(--bad); }
+.ok { color: var(--good); }
+
+.picks { max-height: 15rem; overflow: auto; border-color: var(--edge); }
+.pick { display: flex; align-items: center; gap: .7rem; margin: 0; padding: .55rem .75rem; cursor: pointer; }
+.pick:hover, .pick:has(:checked) { background: var(--tint); }
+.pick + .pick, .keys > li + li { border-top: 1px solid var(--line); }
+.who { display: grid; min-width: 0; }
+.who span:not(.err) { color: var(--muted); }
+.who span { font-size: .875rem; }
+.who .fpr { font: .78rem/1.5 var(--mono); }
+.seal { flex: none; width: 36px; height: 36px; }
+
+.keys { list-style: none; }
+.keys > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem 1rem; padding: 1.1rem 1.25rem; }
+.keys > .none { display: block; color: var(--muted); }
+.keys .seal { width: 52px; height: 52px; }
+.keys .row { grid-column: 2; }
+.keys button { padding: .3rem .75rem; font-size: .9rem; }
+@media (max-width: 760px) { .keys .row { grid-column: 1 / -1; } }

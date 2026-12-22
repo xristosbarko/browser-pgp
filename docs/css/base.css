@@ -1,0 +1,69 @@
+/* Colours, type and plain elements */
+:root {
+  color-scheme: light dark;
+  --page: #edf1f3;
+  --surface: #fff;
+  --sunk: #f5f8f9;
+  --tint: #dcecec;
+  --ink: #13242b;
+  --muted: #52666f;
+  --line: #cfd9dd;
+  --edge: #82949c;
+  --accent: #0d5c63;
+  --fill: #0d5c63;
+  --fill-hover: #09474d;
+  --bad: #a92f22;
+  --good: #1d6b3c;
+  --radius: .5rem;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #10191d;
+    --surface: #18252a;
+    --sunk: #121d21;
+    --tint: #1d3a3e;
+    --ink: #e3ecee;
+    --muted: #9fb2b9;
+    --line: #2c3d44;
+    --edge: #6b8089;
+    --accent: #7cc8c8;
+    --fill: #137680;
+    --fill-hover: #0f626a;
+    --bad: #ff9a8b;
+    --good: #85d3a2;
+  }
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+h1, h2, p, ul, fieldset { margin: 0; padding: 0; }
+h1 { font-size: 1.6rem; line-height: 1.2; }
+h2 { font-size: 1.1rem; }
+a { color: var(--accent); }
+fieldset { min-width: 0; border: 0; }
+label, legend { display: block; margin-bottom: .35rem; padding: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+input, select, textarea { width: 100%; padding: .6rem .75rem; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--surface); color: inherit; font: inherit; }
+textarea { display: block; resize: vertical; }
+::placeholder { color: var(--muted); opacity: 1; }
+[type=checkbox] { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--fill); }
+
+button { padding: .55rem .9rem; border: 1px solid var(--edge); border-radius: var(--radius); background: none; color: inherit; font: inherit; cursor: pointer; transition: background .15s, border-color .15s; }
+button:hover { border-color: var(--accent); background: var(--tint); }
+button:disabled { opacity: .6; cursor: default; }
+.primary { border-color: var(--fill); background: var(--fill); color: #fff; }
+.primary:hover { border-color: var(--fill-hover); background: var(--fill-hover); }
+.danger, .danger:hover { border-color: #a92f22; background: #a92f22; color: #fff; }
+.danger:hover { filter: brightness(.88); }
+
+dialog { width: min(32rem, 100% - 2rem); max-height: calc(100dvh - 2rem); padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: inherit; }
+dialog[open] { animation: rise .2s ease-out; }
+dialog::backdrop { background: rgb(8 22 27 / .55); }
+dialog h2 { font-size: 1.25rem; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

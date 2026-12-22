@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Encrypt, decrypt and sign messages and files with PGP. Everything runs in your browser.">
+<meta name="color-scheme" content="light dark">
+<title>browser-pgp: PGP encryption in your browser</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="modulepreload" href="js/crypto/engine.js">
+<link rel="modulepreload" href="js/crypto/input.js">
+<link rel="modulepreload" href="js/crypto/keys.js">
+<link rel="modulepreload" href="js/crypto/messages.js">
+<link rel="modulepreload" href="js/dialogs/delete.js">
+<link rel="modulepreload" href="js/dialogs/generate.js">
+<link rel="modulepreload" href="js/dialogs/import.js">
+<link rel="modulepreload" href="js/dialogs/renew.js">
+<link rel="modulepreload" href="js/dialogs/revoke.js">
+<link rel="modulepreload" href="js/lib/clipboard.js">
+<link rel="modulepreload" href="js/lib/dom.js">
+<link rel="modulepreload" href="js/lib/errors.js">
+<link rel="modulepreload" href="js/lib/files.js">
+<link rel="modulepreload" href="js/lib/format.js">
+<link rel="modulepreload" href="js/router.js">
+<link rel="modulepreload" href="js/state/keyring.js">
+<link rel="modulepreload" href="js/state/store.js">
+<link rel="modulepreload" href="js/ui/composer.js">
+<link rel="modulepreload" href="js/ui/dialog.js">
+<link rel="modulepreload" href="js/ui/form.js">
+<link rel="modulepreload" href="js/ui/seal.js">
+<link rel="modulepreload" href="js/views/decrypt.js">
+<link rel="modulepreload" href="js/views/encrypt.js">
+<link rel="modulepreload" href="js/views/keys.js">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#encrypt"><img src="icon.svg" alt="" width="28" height="28">browser-pgp</a>
+  <nav aria-label="Main">
+    <a href="#encrypt">Encrypt</a>
+    <a href="#decrypt">Decrypt</a>
+    <a href="#keys">Keys</a>
+  </nav>
+</header>
+
+<main>
+  <noscript><p class="msg err">This page needs JavaScript, because the encryption runs in your browser.</p></noscript>
+
+  <section id="view-encrypt" class="view" hidden>
+    <h1>Encrypt a message or file</h1>
+    <div id="enc-empty" class="card empty stack" hidden>
+      <h2>Add a key to get started</h2>
+      <p>To encrypt for someone, you need their public key. Ask them for it, then import it here.</p>
+      <div class="row">
+        <button class="primary" data-open="import">Import a key</button>
+        <button data-open="gen">Create my key</button>
+      </div>
+    </div>
+    <form id="enc-form" hidden>
+      <div class="card split">
+        <div class="pane">
+          <fieldset>
+            <legend>Who can open it</legend>
+            <div id="enc-rcpts" class="picks card"></div>
+          </fieldset>
+          <div>
+            <label for="enc-in">Message</label>
+            <div class="composer" id="enc-composer">
+              <textarea id="enc-in" rows="8" placeholder="Write a message"></textarea>
+              <div class="chip" hidden><span class="chip-name"></span><button type="button">Remove</button></div>
+              <button type="button" class="attach"><span class="idle"><span class="drag-only">Drop a file here, or </span><u>choose a file</u></span><span class="active">Drop to add the file</span></button>
+            </div>
+          </div>
+          <div id="enc-sign-area" class="stack">
+            <label class="check"><input type="checkbox" id="enc-sign"> Sign it, so they know it came from you</label>
+            <div id="enc-sign-fields" class="stack" hidden>
+              <div>
+                <label for="enc-signer">Sign with</label>
+                <select id="enc-signer"></select>
+              </div>
+              <div>
+                <label for="enc-pass">Passphrase for this key</label>
+                <input type="password" id="enc-pass" autocomplete="off">
+              </div>
+            </div>
+          </div>
+          <button class="primary" type="submit">Encrypt</button>
+          <p class="msg" id="enc-msg" role="status"></p>
+        </div>
+        <div class="pane out" aria-live="polite">
+          <p class="placeholder" id="enc-placeholder">The encrypted result appears here.</p>
+          <div id="enc-result" class="stack" hidden>
+            <div>
+              <label for="enc-out">Encrypted message</label>
+              <textarea id="enc-out" class="armor" rows="14" readonly spellcheck="false"></textarea>
+            </div>
+            <div class="row">
+              <button class="primary" type="button" data-copy="enc-out">Copy</button>
+              <button type="button" id="enc-download">Download .asc</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section id="view-decrypt" class="view" hidden>
+    <h1>Decrypt or verify a message or file</h1>
+    <form id="dec-form">
+      <div class="card split">
+        <div class="pane">
+          <div>
+            <label for="dec-in">Encrypted or signed message</label>
+            <div class="composer" id="dec-composer">
+              <textarea id="dec-in" class="armor" rows="10" spellcheck="false" placeholder="Paste -----BEGIN PGP MESSAGE-----"></textarea>
+              <div class="chip" hidden><span class="chip-name"></span><button type="button">Remove</button></div>
+              <button type="button" class="attach"><span class="idle"><span class="drag-only">Drop a file here, or </span><u>choose a file</u></span><span class="active">Drop to add the file</span></button>
+            </div>
+          </div>
+          <div>
+            <label for="dec-pass">Passphrase</label>
+            <input type="password" id="dec-pass" autocomplete="off">
+            <p class="hint" id="dec-hint"></p>
+          </div>
+          <button class="primary" type="submit">Decrypt or verify</button>
+          <p class="msg" id="dec-msg" role="status"></p>
+        </div>
+        <div class="pane out" aria-live="polite">
+          <p class="placeholder" id="dec-placeholder">The result appears here.</p>
+          <div id="dec-result" class="stack" hidden>
+            <p class="sig" id="dec-sig"></p>
+            <div id="dec-text" class="stack">
+              <div>
+                <label for="dec-out">Message</label>
+                <textarea id="dec-out" rows="12" readonly></textarea>
+              </div>
+              <div class="row"><button class="primary" type="button" data-copy="dec-out">Copy</button></div>
+            </div>
+            <div id="dec-file" class="stack">
+              <p id="dec-file-name" class="filename"></p>
+              <button class="primary" type="button" id="dec-download">Download file</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section id="view-keys" class="view" hidden>
+    <div class="head">
+      <h1>Keys</h1>
+      <div class="row">
+        <button data-open="import">Import a key</button>
+        <button class="primary" data-open="gen">Create my key</button>
+      </div>
+    </div>
+    <p class="msg" id="keys-msg" role="status"></p>
+    <h2>Mine</h2>
+    <ul id="keys-mine" class="keys card"></ul>
+    <h2>Other people</h2>
+    <ul id="keys-other" class="keys card"></ul>
+    <p class="note">Keys are saved in this browser only. Clearing site data deletes them, so keep the backup file of your private key somewhere safe.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Your keys, messages and files stay on this device. Encryption by <a href="https://openpgpjs.org/" rel="noopener noreferrer">OpenPGP.js</a> (<a href="vendor/openpgp/LICENSE.txt">LGPL</a>).</p>
+  <p>You are trusting the code this site serves each time you open it. For highly sensitive work, use GnuPG installed on your computer.</p>
+</footer>
+
+<dialog id="dlg-gen" aria-labelledby="gen-title">
+  <form id="gen-form">
+    <h2 id="gen-title">Create my key</h2>
+    <div>
+      <label for="gen-name">Name</label>
+      <input type="text" id="gen-name" autocomplete="name" required>
+    </div>
+    <div>
+      <label for="gen-email">Email</label>
+      <input type="email" id="gen-email" autocomplete="email" required>
+    </div>
+    <div>
+      <label for="gen-pass">Passphrase</label>
+      <input type="password" id="gen-pass" autocomplete="new-password" minlength="10" required aria-describedby="gen-hint">
+      <p class="hint" id="gen-hint">At least 10 characters. Several random words work well. It cannot be recovered if you forget it.</p>
+    </div>
+    <div>
+      <label for="gen-pass2">Repeat passphrase</label>
+      <input type="password" id="gen-pass2" autocomplete="new-password" required>
+    </div>
+    <p class="hint">The key expires in 2 years. A backup file downloads as soon as it is created.</p>
+    <p class="msg" id="gen-msg" role="status"></p>
+    <div class="row end"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Create key</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-import" aria-labelledby="imp-title">
+  <form id="imp-form">
+    <h2 id="imp-title">Import a key</h2>
+    <div>
+      <label for="imp-in">Public or private key</label>
+      <div class="composer" id="imp-composer">
+        <textarea id="imp-in" class="armor" rows="8" spellcheck="false" placeholder="Paste -----BEGIN PGP PUBLIC KEY BLOCK-----"></textarea>
+        <div class="chip" hidden><span class="chip-name"></span><button type="button">Remove</button></div>
+        <button type="button" class="attach"><span class="idle"><span class="drag-only">Drop a file here, or </span><u>choose a file</u></span><span class="active">Drop to add the file</span></button>
+      </div>
+    </div>
+    <div id="imp-protect" class="stack" hidden>
+      <p class="hint">This private key has no passphrase. Set one before it is saved in this browser.</p>
+      <div>
+        <label for="imp-pass">New passphrase</label>
+        <input type="password" id="imp-pass" autocomplete="new-password" minlength="10">
+      </div>
+      <div>
+        <label for="imp-pass2">Repeat passphrase</label>
+        <input type="password" id="imp-pass2" autocomplete="new-password">
+      </div>
+    </div>
+    <p class="msg" id="imp-msg" role="status"></p>
+    <div class="row end"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Import key</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-del" aria-labelledby="del-title">
+  <form id="del-form">
+    <h2 id="del-title">Delete this key?</h2>
+    <p id="del-text"></p>
+    <div class="row end"><button type="button" data-close>Cancel</button><button class="danger" type="submit">Delete key</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-renew" aria-labelledby="renew-title">
+  <form id="renew-form">
+    <h2 id="renew-title">Renew this key</h2>
+    <p id="renew-text"></p>
+    <div>
+      <label for="renew-pass">Passphrase for this key</label>
+      <input type="password" id="renew-pass" autocomplete="off" required>
+    </div>
+    <p class="hint">A new backup file downloads when it is done.</p>
+    <p class="msg" id="renew-msg" role="status"></p>
+    <div class="row end"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Renew key</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-revoke" aria-labelledby="revoke-title">
+  <form id="revoke-form">
+    <h2 id="revoke-title">Revoke this key?</h2>
+    <p id="revoke-text"></p>
+    <div>
+      <label for="revoke-reason">Reason</label>
+      <select id="revoke-reason">
+        <option value="keyCompromised">The key may be stolen</option>
+        <option value="keySuperseded">I have a new key</option>
+        <option value="keyRetired">I no longer use it</option>
+      </select>
+    </div>
+    <div>
+      <label for="revoke-pass">Passphrase for this key</label>
+      <input type="password" id="revoke-pass" autocomplete="off" required>
+    </div>
+    <div>
+      <label class="check"><input type="checkbox" id="revoke-later" aria-describedby="revoke-hint"> Only save a revocation file for later. The key keeps working.</label>
+      <p class="hint" id="revoke-hint">Do this in advance: if you lose the key or forget its passphrase, that file is the only way to revoke it.</p>
+    </div>
+    <p class="msg" id="revoke-msg" role="status"></p>
+    <div class="row end"><button type="button" data-close>Cancel</button><button class="danger" type="submit">Continue</button></div>
+  </form>
+</dialog>
+</body>
+</html>
